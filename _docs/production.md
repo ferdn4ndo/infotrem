@@ -46,7 +46,7 @@ Required production environment values include:
 - `USERVER_AUTH_SYSTEM_TOKEN`
 - `USERVER_FILEMGR_HOST`
 
-Optional values include `SENTRY_DSN` and cron-related configuration.
+Optional values include `SENTRY_DSN`.
 
 Expose `GET /health` through the container health check and outer routing. API
 documentation is available at `/docs/swagger.json`, `/docs/swagger.yaml`, and

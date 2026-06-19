@@ -55,12 +55,14 @@ uServer ecosystem.
 
 ## Documentation
 
-- `docs/architecture.md`: repository and runtime architecture.
-- `docs/development.md`: local setup and development workflow.
-- `docs/integration-testing.md`: smoke checks and test boundaries.
-- `docs/production.md`: production deployment contracts.
-- `docs/data-ingestion.md`: raw source files and future fixture ingestion.
-- `docs/frontend-backend-parity.md`: cross-repo backend-to-frontend feature roadmap.
+- `_docs/architecture.md`: repository and runtime architecture.
+- `_docs/development.md`: local setup and development workflow.
+- `_docs/integration-testing.md`: smoke checks and test boundaries.
+- `_docs/production.md`: production deployment contracts.
+- `_docs/data-ingestion.md`: raw source files and future fixture ingestion.
+- `_docs/engineering/`: agent-facing knowledge base — architecture, standards,
+  current-state audit, and the delivery record. Start at
+  `_docs/engineering/README.md`.
 
 Submodule-specific guidance remains in:
 

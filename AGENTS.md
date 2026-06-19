@@ -11,6 +11,34 @@ application code lives in git submodules:
 Root-level changes should focus on docs, local orchestration, integration smoke
 tests, and raw data-ingestion source material.
 
+## Engineering Knowledge Base (read before broad work)
+
+`_docs/engineering/` is the agent-facing knowledge base: the current
+architecture, standards, a verified inventory of what is still missing, and a
+subagent-driven implementation plan. Read it before planning or implementing
+cross-cutting work.
+
+- [`_docs/engineering/README.md`](_docs/engineering/README.md): index and how the
+  docs relate to each other.
+- [`_docs/engineering/architecture-and-integration.md`](_docs/engineering/architecture-and-integration.md):
+  repos, runtime topology, auth (two layers), FileMgr, web↔api integration, and
+  what is already done.
+- [`_docs/engineering/standards.md`](_docs/engineering/standards.md): frontend and
+  backend coding, styling, and testing standards. Read before writing code.
+- [`_docs/engineering/frontend-gaps.md`](_docs/engineering/frontend-gaps.md):
+  verified `infotrem-web` gaps — functionality, UI/UX, responsiveness, hygiene
+  (tagged `FE-*`).
+- [`_docs/engineering/backend-improvements.md`](_docs/engineering/backend-improvements.md):
+  verified `infotrem-api` bugs, security, shallow endpoints, schema/index gaps,
+  and ops cleanup (tagged `BE-*`).
+- [`_docs/engineering/implementation-plan.md`](_docs/engineering/implementation-plan.md):
+  workstreams, dependency waves, and a ready-to-dispatch subagent brief per
+  workstream.
+
+The endpoint-level parity and the subsequent product-depth, UX, responsiveness,
+and backend-hardening pass (Waves 0–3) are implemented; `_docs/engineering/`
+holds the current-state audit, standards, and the delivery record.
+
 ## Submodule Workflow
 
 - Initialize or refresh submodules with `make submodules`.
