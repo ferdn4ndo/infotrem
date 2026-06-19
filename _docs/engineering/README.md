@@ -25,6 +25,10 @@ Read these in order:
 6. [`followup-plan.md`](./followup-plan.md) — Round-2 (post-delivery) audit
    findings turned into a prescriptive, **Codex-runnable** plan with explicit
    subagent dispatch briefs (tags `R2-W#` / `R2-B#`).
+7. [`ui-completion-plan.md`](./ui-completion-plan.md) — Full backend-feature UI
+   coverage: upgrade the generic resource framework to first-class CRUD +
+   nested-relation management, add bespoke summary-backed pages, and bring full
+   test/a11y/responsive coverage (waves `UI-1`…`UI-4`).
 
 ## Relationship to other docs
 
