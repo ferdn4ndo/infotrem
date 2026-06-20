@@ -36,7 +36,8 @@ Browser ── infotrem-web (static SPA on S3 website bucket)
 
 1. **API requests** authenticate with `Authorization: Token <key>`, resolved
    against `user_token` + `user` in `internal/authn/`. The resolver also accepts
-   the `Bearer` scheme.
+   the `Bearer` scheme. It **fails closed**: a resolver/DB error returns `503`
+   rather than silently downgrading a protected request to anonymous.
 2. **Login / register / password change** proxy to **userver-auth**
    (`internal/services/auth_service.go`). `PATCH /me/password` forwards the
    caller's `Authorization` to `PATCH /auth/me/password`.
@@ -44,6 +45,26 @@ Browser ── infotrem-web (static SPA on S3 website bucket)
 The frontend auth store (`src/stores/auth.store.ts`) owns the token (persisted in
 `localStorage`), the `/me` profile, and the `isLoggedIn` / `isStaff` / `isAdmin`
 computeds used by the router guard (`src/router/index.ts`).
+
+### Authorization guard taxonomy
+
+Routes are mounted with one of: `None` (public), `RequireLoggedIn`,
+`LoggedInOrReadOnly`, `StaffOrReadOnly`, `AdminOrReadOnly`, `AdminOnly`, and
+`RequireStaff` (staff-only, no anonymous read). Notable rules from the hardening
+round:
+
+- Nested media child writes (`/media/:id/{images,image-sizes,videos,documents}`)
+  and review create require the **media owner or staff** (not just any logged-in
+  user).
+- `/information` `PATCH`/`DELETE` are owner-checked; `status` transitions are
+  **staff-only**.
+- Top-level moderation/ops reads — `GET /media-reviews`, `GET /mail`,
+  `GET /comments` — are **staff-only** (`RequireStaff`); they previously leaked to
+  anonymous readers. The frontend uses parent-scoped nested comment routes, not
+  the top-level `/comments` list.
+- Generic `500` responses return a generic message and log detail server-side
+  (no raw error/SQL leak); pagination params are strictly validated (`400` on
+  malformed); `/map` width/height and request body size are bounded.
 
 ## File handling (FileMgr)
 
@@ -53,6 +74,11 @@ incoming `Authorization` is forwarded. Local download/raw routes verify
 proxying. Contributor uploads use `USERVER_FILEMGR_DEFAULT_STORAGE_ID` so normal
 users never supply a storage ID. Upload responses sync returned thumbnail IDs and
 image derivatives into `media.thumbnail_filemgr_uuid` and `media_image_sized`.
+`media.filemgr_storage_id` / `media.filemgr_file_id` are **not** user-writable via
+generic CRUD; they are set only by the upload handlers.
+
+CORS is configured from an env-driven allowlist (`CORS_ALLOWED_ORIGINS`, with
+localhost dev defaults) instead of reflecting any origin.
 
 ## Web ↔ API integration contract
 
@@ -82,30 +108,39 @@ image derivatives into `media.thumbnail_filemgr_uuid` and `media_image_sized`.
 - Domain services: interfaces in `internal/domain/ports`, implementations in
   `internal/services`, wired with Fx in `services.go`.
 
-## Current state (after the Wave 0–3 delivery)
+## Current state (after Waves 0–3, the UI-completion waves, and the hardening round)
 
-Endpoint-level parity plus the product-depth, UX, responsiveness, and backend
-hardening pass are now implemented. Per-tag status is in
-[`frontend-gaps.md`](./frontend-gaps.md) and
+Endpoint-level parity plus product-depth, UX, responsiveness, full backend-feature
+UI coverage, and a security/pairing/a11y hardening pass are implemented. Per-tag
+status is in [`frontend-gaps.md`](./frontend-gaps.md) and
 [`backend-improvements.md`](./backend-improvements.md); the build record is in
-[`implementation-plan.md`](./implementation-plan.md).
+[`implementation-plan.md`](./implementation-plan.md),
+[`followup-plan.md`](./followup-plan.md), and
+[`ui-completion-plan.md`](./ui-completion-plan.md).
 
-Backend: auth/account/contact (contact now authenticated), media + FileMgr,
-albums, social lifecycle, search (bounded fan-out + trigram/FK index migration
-`000002`), map, generic CRUD, aggregate summary/tree endpoints, DB-pinging
-`/health`, and broadened test coverage.
+Backend: auth/account/contact (authenticated), media + FileMgr, albums, social
+lifecycle, search (bounded fan-out + trigram/FK indexes folded into the single
+`000001` baseline), map, generic CRUD, aggregate summary/tree + `/media|albums/:id/detail`
+endpoints, a staff media-review queue, DB-pinging `/health`, and broadened test
+coverage. The hardening round added owner-or-staff gating on nested media writes,
+staff-only moderation/ops reads, env-driven CORS, generic-500 error policy,
+fail-closed token resolution, and body/map/pagination bounds.
 
 Frontend: a design-token system (spacing/type/breakpoints), an in-app dark-mode
-toggle (`data-theme`), shared primitives (`AppCard`, `AppButton`,
-`StatusMessage`, `AppSpinner`, `AppSkeleton`, `EmptyState`, `AppPagination`), a
-responsive accessible shell with role-aware navigation, consistent
-loading/empty/error states, an interactive lazy-loaded Leaflet map, media/album
-image and video previews, threaded comments, information vote read-back, richer
-domain pages with id→name resolution, and lookup pickers for profile/upload.
+toggle (`data-theme`), shared primitives + form primitives (`AppField`,
+`AppInput`, `EntityPicker`, `ConfirmDialog`, `ResourceForm`, `RelationManager`),
+a metadata-driven generic resource framework with permission-gated CRUD and
+nested-relation management, bespoke detail pages (company/location/rolling-stock/
+route tree, media, album) backed by the aggregate endpoints, a staff review
+moderation view, media child-asset + album-membership management, an interactive
+lazy-loaded Leaflet map, threaded comments and social toggles, and accessibility
+work (single `<main>` landmark + skip link, modal focus trap, combobox ARIA,
+`prefers-reduced-motion`, tokenized colors).
 
-Carry-over: `BE-19` deferred; migration `000002` not yet applied to a live DB;
-Cypress headless blocked by a missing system lib in the build environment (specs
-type-check and the Vitest suite passes).
+Carry-over: Cypress headless is blocked by a missing system lib in the build
+environment (specs type-check and the Vitest suite passes; CI runs unit tests).
+Backend generic CRUD supports `limit`/`offset` only — list filtering is
+client-side over the current page.
 
 ## Verification commands
 

@@ -30,6 +30,12 @@ Read these in order:
    nested-relation management, add bespoke summary-backed pages, and bring full
    test/a11y/responsive coverage (waves `UI-1`…`UI-4`).
 
+A later **security + pairing + a11y hardening round** then locked down
+authorization and anonymous data exposure, paired the remaining backend
+capabilities to the UI, and polished accessibility/design. Its outcomes are
+folded into [`architecture-and-integration.md`](./architecture-and-integration.md)
+and the submodule docs rather than a separate plan file.
+
 ## Relationship to other docs
 
 - The parent [`_docs/`](../) folder holds the general high-level docs
@@ -41,6 +47,7 @@ Read these in order:
 
 ## Status
 
-Delivered and verified: web `type-check` + `lint` + `test` (67 passing) +
-`build`; api `go build` + `go vet` + `go test ./...`. Findings were verified
-against source; keep these docs in sync when behavior changes.
+Delivered and verified: web `type-check` + `lint` + `test` (~164 passing across
+~54 spec files) + `build` + Cypress TS compile; api `go build` + `go vet` +
+`go test ./...` + `gofmt` clean. Findings were verified against source; keep
+these docs in sync when behavior changes.
