@@ -17,6 +17,27 @@ The script checks:
 
 The last request verifies that the Vite development proxy can reach the API.
 
+## Contract Smoke
+
+Run the OpenAPI contract smoke when the API is running:
+
+```sh
+make contract-smoke
+```
+
+The contract smoke fetches `/docs/swagger.json` and checks the route/method
+surface used by the frontend API services, including auth/account, contact,
+media/FileMgr, albums/social actions, search/map, domain resources, nested
+relationships, staff/admin resources, and docs endpoints. This check is still
+route-level; feature behavior belongs in submodule tests and end-to-end specs.
+
+For a broader local pass, start the API, run the contract smoke, build the
+frontend, and run Cypress:
+
+```sh
+make full-stack-smoke
+```
+
 You can override URLs when ports differ:
 
 ```sh
@@ -25,8 +46,9 @@ API_URL=http://localhost:18080 WEB_URL=http://localhost:4173 make integration-sm
 
 ## Frontend E2E
 
-`infotrem-web` contains Cypress tests. The integration smoke spec visits the app
-and checks API health through the frontend base URL.
+`infotrem-web` contains Cypress tests. The default suite uses `cy.intercept`
+fixtures for deterministic smoke coverage of auth, media, albums, upload,
+comments, reviews, search, map, contact, and admin flows.
 
 Run Cypress against the Vite preview server:
 
@@ -40,6 +62,10 @@ Run Cypress against a development server:
 ```sh
 yarn --cwd infotrem-web test:e2e:dev
 ```
+
+These specs validate browser behavior and request contracts against
+backend-shaped fixture data. Add separate live integration specs only when
+seeded userver/API data is available and stable.
 
 ## Backend Tests
 
